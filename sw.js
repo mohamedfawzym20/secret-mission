@@ -1,4 +1,4 @@
-const CACHE='secret-mission-v1';
+const CACHE='secret-mission-v2';
 const ASSETS=['./','index.html','missions.js','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{
   self.skipWaiting();
