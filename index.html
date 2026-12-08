@@ -352,7 +352,7 @@ function vMission(){
   var tg=it.tg!=null?'<div class="meta">مهمتك مع: '+esc(S.round.players[it.tg])+'</div>':'';
   var canRe=S.round.missions[it.i].redeals<S.set.redeal;
   return '<div class="mission reveal-in">'+
-    '<div class="tag">'+CATS[m.c]+'</div>'+
+    (CATS[m.c]!==DIFF[m.d]?'<div class="tag">'+CATS[m.c]+'</div>':'')+
     '<div class="txt">'+esc(m.t)+'</div>'+
     tg+
     '<div class="pts">'+DIFF[m.d]+' · '+ar(m.d*10)+' نقطة</div>'+
@@ -401,7 +401,7 @@ function vResult(){
   var gtxt=g==null?'':(g.ok?'<div class="note" style="color:var(--ok)">تخمينك كان صح · +١٥</div>':'<div class="note" style="color:var(--bad)">تخمينك كان غلط · −١٠</div>');
   var tg=it.tg!=null?'<div class="meta">التأكيد من: '+esc(S.round.players[it.tg])+'</div>':'<div class="meta">التأكيد بتصويت الكل</div>';
   return '<div class="card">'+
-    '<div class="card-h"><span class="n">مهمة '+esc(p)+'</span>'+CATS[m.c]+'</div>'+
+    '<div class="card-h"><span class="n">مهمة '+esc(p)+'</span>'+(CATS[m.c]!==DIFF[m.d]?CATS[m.c]:'')+'</div>'+
     '<p class="hl" style="font-size:20px;color:#fff">'+esc(m.t)+'</p>'+tg+gtxt+
     '<div style="height:12px"></div>'+
     '<div class="btn-row"><button class="btn btn-ok" data-act="ok">نجحت</button><button class="btn btn-bad" data-act="no">فشلت</button></div>'+
@@ -421,11 +421,18 @@ function vScore(){
 function vBank(){
   var all=bank();
   var mine=S.custom.length;
-  var items=all.slice(0,400).map(function(m){return '<div class="mitem"><div class="mt">'+esc(m.t)+'</div><div class="mc">'+CATS[m.c]+' · '+DIFF[m.d]+(m.cu?' · بتاعتي':'')+'</div></div>';}).join('');
+  var q=(S.bankQ||'').trim();
+  var list=q?all.filter(function(m){return m.t.indexOf(q)>-1;}):all;
+  var items=list.map(function(m){
+    var cat=(CATS[m.c]!==DIFF[m.d])?CATS[m.c]+' · ':'';
+    return '<div class="mitem"><div class="mt">'+esc(m.t)+'</div><div class="mc">'+cat+DIFF[m.d]+(m.cu?' · بتاعتي':'')+'</div></div>';
+  }).join('');
+  var note=q?('لقينا '+ar(list.length)+' مهمة فيها «'+esc(q)+'».'):('كل البنك هنا: '+ar(all.length)+' مهمة، منهم '+ar(mine)+' من عندك.');
   return '<div class="card">'+
     '<div class="card-h"><span class="n">'+ar(all.length)+' مهمة</span>بنك المهام</div>'+
-    '<p class="note" style="text-align:right">منهم '+ar(mine)+' من عندك. أول '+ar(Math.min(400,all.length))+' ظاهرين هنا.</p>'+
-    '<div class="list">'+items+'</div>'+
+    '<p class="note" style="text-align:right">'+note+'</p>'+
+    '<div class="field" style="margin-bottom:10px"><input id="bankQ" maxlength="40" placeholder="دوّر في المهام بكلمة" value="'+esc(q)+'"></div>'+
+    '<div class="list">'+(items||'<p class="note" style="text-align:right">مفيش مهمة بالكلمة دي.</p>')+'</div>'+
     '<div style="height:12px"></div>'+
     '<button class="btn btn-main" data-act="bankAdd">ضيف مهمة من عندك</button>'+
     '<button class="btn btn-ghost" data-act="home">رجوع</button></div>';
@@ -526,6 +533,7 @@ document.addEventListener('click',function(e){
 document.addEventListener('input',function(e){
   if(e.target&&e.target.hasAttribute('data-name')){S.names[+e.target.getAttribute('data-name')]=e.target.value;}
   if(e.target&&e.target.id==='newtxt'){S.newTxt=e.target.value;}
+  if(e.target&&e.target.id==='bankQ'){S.bankQ=e.target.value;render();var bq=document.getElementById('bankQ');if(bq){bq.focus();try{bq.setSelectionRange(bq.value.length,bq.value.length);}catch(err){}}}
 });
 
 function collect(){
